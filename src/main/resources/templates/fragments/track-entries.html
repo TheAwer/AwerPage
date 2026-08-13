@@ -1,0 +1,10 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="entries">
+    <li class="track-entry" th:each="v : ${videos}">
+        <span class="drag-handle" title="Arrastra para reordenar">≡</span>
+        <span class="track-number">00</span>
+        <img class="track-thumb" th:src="${v.thumbnailUrl}" alt="miniatura">
+        <input type="text" class="track-title-input" name="trackTitles" th:value="${v.title}">
+        <input type="hidden" name="trackUrls" th:value="${v.url}">
+        <button type="button" class="remove-btn" onclick="removeTrack(this)">✕</button>
+    </li>
+</th:block>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<!--
+  Fragmento único del fondo low-poly animado, con coloreado tipo heatmap.
+  Se incluye en cualquier página con:
+
+    <th:block th:replace="~{fragments/lowpoly-bg :: styles}"></th:block>   (dentro de <head>)
+    <div th:replace="~{fragments/lowpoly-bg :: bg}"></div>                 (al inicio de <body>)
+    <script th:replace="~{fragments/lowpoly-bg :: script}"></script>       (al final de <body>)
+
+  Los colores NO se eligen desde el HTML/JS: llegan desde el backend
+  (ver LowPolyProperties + GlobalModelAttributes) a través del atributo
+  de modelo "lowpolyColors", disponible automáticamente en todas las
+  vistas gracias al @ControllerAdvice.
+
+  Funcionamiento:
+  Se genera la malla triangulada low-poly de siempre (grid + jitter,
+  con drift sinusoidal en cada vértice). Por separado se generan entre
+  4 y 5 "puntos de origen de calor" en posiciones aleatorias, cada uno
+  con un color de la paleta. El color de cada triángulo se calcula
+  según qué tan cerca está su centro de cada punto de origen: cuanto
+  más cerca, más se acerca a ese color; cuanto más lejos de todos los
+  puntos, más blanco. Si dos puntos quedan cerca, sus colores se
+  mezclan de forma ponderada (orgánica, sin bordes duros).
+
+  Para que se siga notando la geometría facetada, cada triángulo tiene
+  un multiplicador de brillo fijo y aleatorio (facetJitter), como si
+  cada faceta recibiera luz ligeramente distinta. El borde (stroke) se
+  dibuja con el mismo color que el relleno (sin oscurecer).
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>lowpoly-bg fragment (no se sirve directamente)</title></head>
+<body>
+
+<style th:fragment="styles">
+  #lowpoly-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  #lowpoly-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<div th:fragment="bg" id="lowpoly-bg">
+  <canvas id="lowpoly-canvas"></canvas>
+</div>
+
+<script th:fragment="script" th:inline="javascript">
+  /*<![CDATA[*/
+  /* Colores inyectados por Spring Boot (application.properties -> lowpoly.colors) */
+  var LOWPOLY_COLORS = /*[[${lowpolyColors}]]*/ ['#6C63FF', '#00C2A8', '#FF6B6B', '#FFC145', '#8E44AD'];
+
+  (function () {
+    'use strict';
+
+    const canvas = document.getElementById('lowpoly-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const CONFIG = {
+      colors: LOWPOLY_COLORS,
+
+      cellSize: 55,
+      jitter: 0.45,
+      driftAmplitude: 12,
+      driftSpeed: 0.00022,
+      lineBlend: true,
+      facetJitter: 0.02,
+
+      pointCountMax: 5,
+      reducedCountChance: 0.25,
+      heatDriftAmplitude: 90,
+      heatDriftSpeed: 0.00015,
+      spread: 0.42,
+      saturation: 3.2
+    };
+
+    let W, H, DPR;
+    let points = [];
+    let triangles = [];
+    let heatPoints = [];
+    let rgbColors = [];
+    let sigma = 0;
+
+    function hexToRgb(hex) {
+      const h = hex.replace('#', '');
+      const bigint = parseInt(h.length === 3
+        ? h.split('').map(c => c + c).join('')
+        : h, 16);
+      return [(bigint >> 16) & 255, (bigint >> 8) & 255, bigint & 255];
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function setColors(hexArray) {
+      if (!Array.isArray(hexArray) || hexArray.length === 0) return;
+      CONFIG.colors = hexArray.slice(0, 5);
+      rgbColors = CONFIG.colors.map(hexToRgb);
+      generateHeatPoints();
+    }
+
+    function shadeRgbString(rgbStr, factor) {
+      const nums = rgbStr.match(/\d+/g);
+      const r = Math.min(255, Math.max(0, nums[0] * factor)) | 0;
+      const g = Math.min(255, Math.max(0, nums[1] * factor)) | 0;
+      const b = Math.min(255, Math.max(0, nums[2] * factor)) | 0;
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function buildMesh() {
+      points = [];
+      triangles = [];
+
+      const marginCells = 2;
+      const cols = Math.ceil(W / CONFIG.cellSize) + marginCells * 2;
+      const rows = Math.ceil(H / CONFIG.cellSize) + marginCells * 2;
+      const cellW = W / (cols - 1 - marginCells * 2) || CONFIG.cellSize;
+      const cellH = H / (rows - 1 - marginCells * 2) || CONFIG.cellSize;
+
+      const grid = [];
+      for (let r = 0; r < rows; r++) {
+        const row = [];
+        for (let c = 0; c < cols; c++) {
+          const jitterX = (Math.random() - 0.5) * cellW * CONFIG.jitter;
+          const jitterY = (Math.random() - 0.5) * cellH * CONFIG.jitter;
+          const bx = c * cellW + jitterX - cellW * marginCells;
+          const by = r * cellH + jitterY - cellH * marginCells;
+
+          const point = {
+            bx, by,
+            phaseX: Math.random() * Math.PI * 2,
+            phaseY: Math.random() * Math.PI * 2,
+            ampX: CONFIG.driftAmplitude * (0.5 + Math.random()),
+            ampY: CONFIG.driftAmplitude * (0.5 + Math.random()),
+            speedMod: 0.7 + Math.random() * 0.6
+          };
+          row.push(points.push(point) - 1);
+        }
+        grid.push(row);
+      }
+
+      function randomShade() {
+        return 1 + (Math.random() - 0.5) * 2 * CONFIG.facetJitter;
+      }
+
+      for (let r = 0; r < rows - 1; r++) {
+        for (let c = 0; c < cols - 1; c++) {
+          const topLeft = grid[r][c];
+          const topRight = grid[r][c + 1];
+          const bottomLeft = grid[r + 1][c];
+          const bottomRight = grid[r + 1][c + 1];
+
+          const flip = Math.random() < 0.5;
+
+          if (flip) {
+            triangles.push({ a: topLeft, b: topRight, c: bottomLeft, shade: randomShade() });
+            triangles.push({ a: topRight, b: bottomRight, c: bottomLeft, shade: randomShade() });
+          } else {
+            triangles.push({ a: topLeft, b: topRight, c: bottomRight, shade: randomShade() });
+            triangles.push({ a: topLeft, b: bottomRight, c: bottomLeft, shade: randomShade() });
+          }
+        }
+      }
+    }
+
+    function currentPos(p, t) {
+      return {
+        x: p.bx + Math.sin(t * p.speedMod + p.phaseX) * p.ampX,
+        y: p.by + Math.cos(t * p.speedMod + p.phaseY) * p.ampY
+      };
+    }
+
+
+    function generateHeatPoints() {
+      const maxPoints = Math.min(CONFIG.pointCountMax, rgbColors.length);
+      const canReduce = maxPoints > 4;
+      const useReduced = canReduce && Math.random() < CONFIG.reducedCountChance;
+      const count = useReduced ? maxPoints - 1 : maxPoints;
+
+      const chosenColors = shuffle(rgbColors).slice(0, count);
+      const margin = 0.15;
+
+      heatPoints = chosenColors.map((rgb) => ({
+        bx: (margin + Math.random() * (1 - 2 * margin)) * W,
+        by: (margin + Math.random() * (1 - 2 * margin)) * H,
+        phaseX: Math.random() * Math.PI * 2,
+        phaseY: Math.random() * Math.PI * 2,
+        ampX: CONFIG.heatDriftAmplitude * (0.6 + Math.random() * 0.8),
+        ampY: CONFIG.heatDriftAmplitude * (0.6 + Math.random() * 0.8),
+        speedMod: 0.7 + Math.random() * 0.6,
+        color: rgb
+      }));
+    }
+
+    function heatColorAt(x, y, animatedHeat, twoSigmaSq) {
+      let rSum = 0, gSum = 0, bSum = 0, wSum = 0;
+      let nearestIdx = 0, nearestDist = Infinity;
+
+      for (let i = 0; i < animatedHeat.length; i++) {
+        const hp = animatedHeat[i];
+        const dx = x - hp.x;
+        const dy = y - hp.y;
+        const distSq = dx * dx + dy * dy;
+
+        if (distSq < nearestDist) {
+          nearestDist = distSq;
+          nearestIdx = i;
+        }
+
+        const w = Math.exp(-distSq / twoSigmaSq);
+        rSum += w * hp.color[0];
+        gSum += w * hp.color[1];
+        bSum += w * hp.color[2];
+        wSum += w;
+      }
+
+      if (wSum < 1e-6) {
+        const c = animatedHeat[nearestIdx].color;
+        return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+      }
+
+      const r = rSum / wSum;
+      const g = gSum / wSum;
+      const b = bSum / wSum;
+
+      return `rgb(${r | 0}, ${g | 0}, ${b | 0})`;
+    }
+
+
+    function resize() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * DPR;
+      canvas.height = H * DPR;
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+      sigma = Math.min(W, H) * CONFIG.spread;
+
+      buildMesh();
+      generateHeatPoints();
+    }
+
+    function regenerate() {
+      buildMesh();
+      generateHeatPoints();
+    }
+
+    function draw(timestamp) {
+      const driftT = timestamp * CONFIG.driftSpeed;
+      const heatT = timestamp * CONFIG.heatDriftSpeed;
+      const twoSigmaSq = 2 * sigma * sigma;
+
+      const animatedHeat = heatPoints.map(p => ({
+        x: p.bx + Math.sin(heatT * p.speedMod + p.phaseX) * p.ampX,
+        y: p.by + Math.cos(heatT * p.speedMod + p.phaseY) * p.ampY,
+        color: p.color
+      }));
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineJoin = 'round';
+
+      for (let i = 0; i < triangles.length; i++) {
+        const tri = triangles[i];
+        const pa = currentPos(points[tri.a], driftT);
+        const pb = currentPos(points[tri.b], driftT);
+        const pc = currentPos(points[tri.c], driftT);
+
+        const cx = (pa.x + pb.x + pc.x) / 3;
+        const cy = (pa.y + pb.y + pc.y) / 3;
+        const baseFill = heatColorAt(cx, cy, animatedHeat, twoSigmaSq);
+        const fill = shadeRgbString(baseFill, tri.shade);
+
+        ctx.beginPath();
+        ctx.moveTo(pa.x, pa.y);
+        ctx.lineTo(pb.x, pb.y);
+        ctx.lineTo(pc.x, pc.y);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+
+        if (CONFIG.lineBlend) {
+          ctx.strokeStyle = fill;
+          ctx.lineWidth = 1.0;
+          ctx.stroke();
+        }
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(resize, 150);
+    });
+
+    rgbColors = CONFIG.colors.map(hexToRgb);
+    resize();
+    requestAnimationFrame(draw);
+
+    window.LowPolyBG = {
+      setColors,
+      getColors: () => CONFIG.colors.slice(),
+      regenerate,
+      config: CONFIG
+    };
+  })();
+  /*]]>*/
+</script>
+
+</body>
+</html>

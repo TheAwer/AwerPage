@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:hx-on="http://www.w3.org/1999/xhtml">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" type="image/png" sizes="64x64" href="/img/icon.png">
+    <title>AwerYes</title>
+
+    <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+
+    <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css"
+    >
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+
+    <style>
+
+        html,
+        body,
+        * {
+            cursor: url('/img/cursor.png'), auto !important;
+        }
+
+html {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.65) rgba(255, 255, 255, 0.12);
+}
+
+html::-webkit-scrollbar {
+    width: 10px;
+}
+
+html::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.08);
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.80),
+        rgba(220, 235, 255, 0.55)
+    );
+
+    border-radius: 999px;
+
+    border: 2px solid rgba(255, 255, 255, 0.12);
+
+    box-shadow:
+        0 0 8px rgba(255, 255, 255, 0.25),
+        inset 0 0 4px rgba(255, 255, 255, 0.35);
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.95),
+        rgba(225, 240, 255, 0.75)
+    );
+
+    box-shadow:
+        0 0 12px rgba(255, 255, 255, 0.45),
+        inset 0 0 5px rgba(255, 255, 255, 0.5);
+}
+
+html::-webkit-scrollbar-thumb:active {
+    background: rgba(255, 255, 255, 0.95);
+}
+
+
+@font-face {
+    font-family: 'Crossdresser';
+    src: url('/fonts/CrossdresserFutoPopGothic-q28Gr.ttf') format('truetype');
+    font-display: swap;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+    font-family: 'Crossdresser', system-ui, sans-serif;
+    color: white;
+}
+
+
+main {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+    position: relative;
+}
+
+.back-button {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    font-family: inherit;
+    cursor: pointer;
+    border: 2px solid rgba(255, 255, 255, .25);
+    border-radius: 14px;
+    padding: 12px 20px;
+    color: white;
+    background: rgba(255, 255, 255, .14);
+    text-decoration: none;
+    transition: .2s;
+    backdrop-filter: blur(8px);
+    z-index: 100;
+}
+
+.back-button:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, .22);
+}
+
+.content-card {
+    width: min(760px, 100%);
+    background: rgba(255,255,255,.12);
+    border: 2px solid rgba(255,255,255,.25);
+    backdrop-filter: blur(14px);
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.35);
+}
+
+.content-card h1 {
+    margin-top: 0;
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: .5rem;
+}
+
+.content-card p {
+    text-align: center;
+    opacity: .85;
+    margin-bottom: 2rem;
+}
+
+
+label {
+    display: block;
+    margin-top: 18px;
+    margin-bottom: 6px;
+    font-size: .95rem;
+}
+
+input[type=text],
+textarea {
+    resize: none;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.10);
+    color: white;
+    font-family: inherit;
+    outline: none;
+}
+
+textarea::-webkit-scrollbar {
+width: 7px;
+}
+
+textarea::-webkit-scrollbar-track {
+background: rgba(255, 255, 255, 0.05);
+border-radius: 10px;
+}
+
+textarea::-webkit-scrollbar-thumb {
+background: rgba(255, 255, 255, 0.28);
+border-radius: 10px;
+border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+textarea::-webkit-scrollbar-thumb:hover {
+background: rgba(255, 255, 255, 0.45);
+}
+
+textarea {
+scrollbar-width: thin;
+scrollbar-color: rgba(255, 255, 255, 0.35) rgba(255, 255, 255, 0.05);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: rgba(255,255,255,.6);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+input:focus,
+textarea:focus {
+    border-color: rgba(255,255,255,.45);
+}
+
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 14px;
+    padding: 12px 18px;
+    color: white;
+    background: rgba(255,255,255,.14);
+    border: 2px solid rgba(255,255,255,.2);
+    transition: .2s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    background: rgba(255,255,255,.22);
+}
+
+button:active {
+    transform: scale(.98);
+}
+
+#submit-btn {
+    width: 100%;
+    margin-top: 28px;
+    font-size: 1rem;
+}
+
+
+.link-add-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.link-add-row input {
+    flex: 1;
+}
+
+
+#track-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 16px;
+}
+
+.track-entry {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 10px 12px;
+    margin-bottom: 10px;
+
+    border-radius: 14px;
+
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12);
+}
+
+.drag-handle {
+    cursor: grab;
+    color: #ddd;
+    font-size: 18px;
+}
+
+.track-number {
+    width: 24px;
+}
+
+.track-thumb {
+    width: 64px;
+    height: 36px;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.track-title {
+    flex: 1;
+}
+
+.track-title-input {
+    flex: 1;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 8px;
+    color: white;
+    font-family: inherit;
+    padding: 6px 10px;
+    outline: none;
+}
+
+.track-title-input:focus {
+    border-color: rgba(255,255,255,.45);
+}
+
+.remove-btn {
+    background: none;
+    border: none;
+    color: #ff8d8d;
+    font-size: 18px;
+    padding: 0;
+}
+
+.track-entry.sortable-ghost {
+    opacity: .4;
+}
+
+.cover-upload {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 58px;
+
+    padding: 12px 18px;
+
+    border-radius: 14px;
+    border: 2px dashed rgba(255,255,255,.25);
+    background: rgba(255,255,255,.08);
+
+    color: white;
+    font-family: inherit;
+    font-size: .95rem;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        transform .2s ease;
+}
+
+.cover-upload:hover {
+    background: rgba(255,255,255,.16);
+    border-color: rgba(255,255,255,.45);
+    transform: translateY(-2px);
+}
+
+.cover-upload:active {
+    transform: scale(.98);
+}
+
+.cover-upload-icon {
+    margin-right: 10px;
+    font-size: 1.2rem;
+}
+
+.cover-upload-text {
+    opacity: .95;
+}
+
+.cover-upload-hint {
+    display: block;
+    margin-top: 6px;
+    text-align: center;
+    font-size: .78rem;
+    opacity: .55;
+}
+
+
+#coverImageRaw,
+#coverImage {
+    display: none;
+}
+
+#cropper-container {
+    display: none;
+    margin-top: 12px;
+}
+
+#cropper-container img {
+    display: block;
+    width: 100%;
+    max-height: 500px;
+    border-radius: 12px;
+}
+
+.cropper-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.cropper-actions button {
+    flex: 1;
+}
+
+#cover-preview {
+    display: none;
+    margin-top: 16px;
+    text-align: center;
+}
+
+#cover-preview p {
+    margin-bottom: 12px;
+}
+
+#cover-preview img {
+    width: 170px;
+    height: 170px;
+    object-fit: cover;
+    border-radius: 16px;
+    border: 2px solid rgba(255,255,255,.2);
+    box-shadow: 0 8px 24px rgba(0,0,0,.25);
+}
+
+#cover-preview button {
+    margin-top: 12px;
+}
+
+
+#progress-wrap {
+    display: none;
+    margin-top: 22px;
+}
+
+#progress-track {
+    width: 100%;
+    background: rgba(255,255,255,.15);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+#progress-bar {
+    height: 18px;
+    width: 0%;
+    background: white;
+    transition: width .3s;
+}
+
+#progress-text {
+    margin-top: 8px;
+    text-align: center;
+    opacity: .85;
+}
+
+.result-box,
+.error-box,
+.success-box {
+    margin-top: 24px;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: rgba(255,255,255,.10);
+    border: 2px solid rgba(255,255,255,.2);
+    backdrop-filter: blur(10px);
+    animation: fade-in .25s ease;
+}
+
+.result-box h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    text-align: left;
+}
+
+.result-box p {
+    text-align: left;
+    opacity: .85;
+    margin-bottom: 16px;
+}
+
+.result-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.error-box {
+    background: rgba(255,90,90,.14);
+    border-color: rgba(255,90,90,.35);
+    color: #ffd4d4;
+    transition: opacity .4s ease, transform .4s ease;
+}
+
+.error-box p {
+    margin: 0;
+    text-align: left;
+    opacity: 1;
+}
+
+.error-box.error-box-small {
+    margin-top: 10px;
+    padding: 10px 14px;
+    font-size: .85em;
+}
+
+.error-box.fade-out {
+    opacity: 0;
+    transform: translateY(-6px);
+}
+
+.success-box {
+    background: rgba(120,255,150,.12);
+    border-color: rgba(120,255,150,.3);
+    color: #d4ffdc;
+}
+
+.success-box p {
+    margin: 0 0 6px 0;
+    text-align: left;
+    opacity: 1;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+
+    main {
+        padding: 24px 12px;
+    }
+
+    .content-card {
+        padding: 22px 18px;
+        border-radius: 18px;
+    }
+
+    .content-card h1 {
+        font-size: 1.6rem;
+    }
+
+    .link-add-row {
+        flex-direction: column;
+    }
+
+    .link-add-row button {
+        width: 100%;
+    }
+
+    .cropper-actions {
+        flex-direction: column;
+    }
+}
+
+    </style>
+
+    <th:block th:replace="~{fragments/lowpoly-bg :: styles}"></th:block>
+
+</head>
+
+<body>
+
+
+<div th:replace="~{fragments/lowpoly-bg :: bg}"></div>
+
+<main>
+
+    <a href="/album" class="back-button" id="backButton">Regresar</a>
+
+    <div class="content-card">
+
+        <h1>Generador de Álbumes</h1>
+
+        <form
+                id="album-form"
+                hx-post="/album"
+                hx-target="#result"
+                hx-swap="innerHTML"
+                hx-encoding="multipart/form-data"
+        >
+
+            <label for="title">Título</label>
+
+            <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    required
+            >
+
+
+            <label for="description">Descripción (opcional)</label>
+
+            <textarea
+                    id="description"
+                    name="description"
+                    rows="3"
+            ></textarea>
+
+
+            <label for="creatorName">Tu nombre (opcional)</label>
+
+            <input
+                    type="text"
+                    id="creatorName"
+                    name="creatorName"
+            >
+
+
+            <label for="coverImageRaw">Portada</label>
+
+            <label
+                    for="coverImageRaw"
+                    class="cover-upload"
+            >
+                <span class="cover-upload-icon">＋</span>
+
+                <span class="cover-upload-text">
+                Seleccionar portada
+            </span>
+            </label>
+
+            <span class="cover-upload-hint">
+            PNG o JPG
+        </span>
+
+            <input
+                    type="file"
+                    id="coverImageRaw"
+                    accept="image/*"
+                    onchange="handleImageSelect(event)"
+            >
+
+            <input
+                    type="file"
+                    id="coverImage"
+                    name="coverImage"
+            >
+
+            <div id="cropper-container">
+
+                <img
+                        id="cropper-image"
+                        src=""
+                        alt="Imagen para recortar"
+                >
+
+                <div class="cropper-actions">
+
+                    <button
+                            type="button"
+                            onclick="confirmCrop()"
+                    >
+                        Confirmar recorte
+                    </button>
+
+                    <button
+                            type="button"
+                            onclick="cancelCrop()"
+                    >
+                        Cancelar
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div id="cover-preview">
+
+                <p>Portada seleccionada:</p>
+
+                <img
+                        id="cover-preview-img"
+                        src=""
+                        alt="Portada seleccionada"
+                >
+
+                <br>
+
+                <button
+                        type="button"
+                        onclick="resetCover()"
+                >
+                    Cambiar imagen
+                </button>
+
+            </div>
+
+            <label for="linkInput">
+                Links de YouTube
+            </label>
+
+            <div class="link-add-row">
+
+                <input
+                        type="text"
+                        id="linkInput"
+                        name="url"
+                        placeholder="https://youtube.com/watch?v=... o playlist?list=..."
+                >
+
+                <button
+                        type="button"
+                        id="addTrackBtn"
+                        hx-post="/links/resolve"
+                        hx-include="#linkInput"
+                        hx-target="#track-list"
+                        hx-swap="beforeend"
+                        hx-on::after-request="onLinkResolved()"
+                >
+                    Agregar
+                </button>
+
+            </div>
+
+            <div id="link-error-area"></div>
+
+
+            <ul id="track-list"></ul>
+
+            <p
+                    id="track-count"
+                    style="font-size: 0.85em; opacity:0.85;"
+            ></p>
+
+
+            <button
+                    id="submit-btn"
+                    type="submit"
+            >
+                Generar álbum
+            </button>
+
+            <div id="progress-wrap">
+
+                <div id="progress-track">
+
+                    <div id="progress-bar"></div>
+
+                </div>
+
+                <p id="progress-text">
+                    Generando álbum...
+                </p>
+
+            </div>
+
+        </form>
+
+
+        <div id="result"></div>
+
+    </div>
+
+</main>
+
+<script>
+
+    const SoundManager = {
+        sounds: {},
+
+        register(name, url) {
+            this.sounds[name] = new Audio(url);
+        },
+
+        play(name) {
+            const audio = this.sounds[name];
+            if (!audio) {
+                console.warn(`Sonido "${name}" no encontrado`);
+                return;
+            }
+            audio.currentTime = 0;
+            audio.play().catch(err => {
+                console.debug(`Error al reproducir sonido "${name}":`, err);
+            });
+        },
+
+        playAndWait(name, callback) {
+            const audio = this.sounds[name];
+            if (!audio) {
+                console.warn(`Sonido "${name}" no encontrado`);
+                if (callback) callback();
+                return;
+            }
+            audio.currentTime = 0;
+            audio.play().catch(err => {
+                console.debug(`Error al reproducir sonido "${name}":`, err);
+                if (callback) callback();
+            });
+            audio.onended = () => {
+                audio.onended = null;
+                if (callback) callback();
+            };
+            setTimeout(() => {
+                if (audio.onended) {
+                    audio.onended = null;
+                    if (callback) callback();
+                }
+            }, 3000);
+        }
+    };
+
+    SoundManager.register('page-change', '/sfx/closemenu.wav');
+    SoundManager.register('download-start', '/sfx/notification.wav');
+    SoundManager.register('download-complete', '/sfx/subtaskcomplete.wav');
+    SoundManager.register('track-add', '/sfx/select.wav');
+    SoundManager.register('image-upload', '/sfx/select.wav');
+
+    document.getElementById('backButton')?.addEventListener('click', function(e) {
+        e.preventDefault();
+        SoundManager.playAndWait('page-change', () => {
+            window.location.href = this.getAttribute('href');
+        });
+    });
+
+    function onLinkResolved() {
+
+        document.getElementById('linkInput').value = '';
+
+        renumberTracks();
+
+        setTimeout(() => {
+            const tracks = trackList.querySelectorAll('.track-entry');
+            if (tracks.length > 0) {
+                SoundManager.play('track-add');
+            }
+        }, 100);
+    }
+
+    const originalHandleImageSelect = window.handleImageSelect;
+    window.handleImageSelect = function(event) {
+        const file = event.target.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        if (!file.type.startsWith('image/')) {
+            alert('Selecciona un archivo de imagen válido.');
+            event.target.value = '';
+            return;
+        }
+
+        SoundManager.play('image-upload');
+
+        const finalInput = document.getElementById('coverImage');
+        finalInput.value = '';
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = document.getElementById('cropper-image');
+            img.onload = function() {
+                document.getElementById('cropper-container').style.display = 'block';
+                document.getElementById('cover-preview').style.display = 'none';
+
+                if (cropper) {
+                    cropper.destroy();
+                    cropper = null;
+                }
+
+                cropper = new Cropper(img, {
+                    aspectRatio: 1,
+                    viewMode: 1,
+                    autoCropArea: 0.9,
+                    background: false,
+                    responsive: true,
+                    dragMode: 'move',
+                    guides: true,
+                    center: true,
+                    highlight: true,
+                    cropBoxMovable: true,
+                    cropBoxResizable: true,
+                    toggleDragModeOnDblclick: false
+                });
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    };
+
+    const originalConfirmCrop = window.confirmCrop;
+    window.confirmCrop = function() {
+        if (!cropper) return;
+
+        cropper.getCroppedCanvas({
+            width: 800,
+            height: 800,
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: 'high'
+        }).toBlob(function(blob) {
+            if (!blob) {
+                alert('No se pudo procesar la imagen.');
+                return;
+            }
+
+            const file = new File([blob], 'cover.png', { type: 'image/png' });
+            const dt = new DataTransfer();
+            dt.items.add(file);
+
+            const finalInput = document.getElementById('coverImage');
+            finalInput.files = dt.files;
+
+            const preview = document.getElementById('cover-preview-img');
+            preview.src = URL.createObjectURL(blob);
+
+            document.getElementById('cover-preview').style.display = 'block';
+            document.getElementById('cropper-container').style.display = 'none';
+
+            cropper.destroy();
+            cropper = null;
+
+            SoundManager.play('image-upload');
+        }, 'image/png');
+    };
+
+    const MAX_TRACKS = 99;
+
+    const trackList = document.getElementById('track-list');
+
+    new Sortable(trackList, {
+        handle: '.drag-handle',
+        animation: 150,
+        onEnd: renumberTracks
+    });
+
+    function renumberTracks() {
+
+        const items =
+            trackList.querySelectorAll('.track-entry');
+
+        items.forEach((li, idx) => {
+
+            if (idx >= MAX_TRACKS) {
+
+                li.remove();
+
+                return;
+            }
+
+            const num =
+                String(idx + 1).padStart(2, '0');
+
+            const numberElement =
+                li.querySelector('.track-number');
+
+            if (numberElement) {
+                numberElement.textContent = num;
+            }
+
+        });
+
+        document.getElementById('track-count').textContent =
+            trackList.querySelectorAll('.track-entry').length
+            + ' / '
+            + MAX_TRACKS
+            + ' pistas';
+    }
+
+    function removeTrack(btn) {
+
+        const track = btn.closest('.track-entry');
+
+        if (track) {
+            track.remove();
+        }
+
+        renumberTracks();
+    }
+
+    let cropper = null;
+
+    function cancelCrop() {
+
+        if (cropper) {
+
+            cropper.destroy();
+
+            cropper = null;
+        }
+
+        document.getElementById('cropper-container')
+            .style.display = 'none';
+
+        document.getElementById('cover-preview')
+            .style.display = 'none';
+
+        document.getElementById('coverImageRaw')
+            .value = '';
+
+        document.getElementById('coverImage')
+            .value = '';
+    }
+
+    function resetCover() {
+
+        if (cropper) {
+
+            cropper.destroy();
+
+            cropper = null;
+        }
+
+        document.getElementById('coverImage')
+            .value = '';
+
+        document.getElementById('coverImageRaw')
+            .value = '';
+
+        document.getElementById('cropper-image')
+            .src = '';
+
+        document.getElementById('cover-preview-img')
+            .src = '';
+
+        document.getElementById('cover-preview')
+            .style.display = 'none';
+
+        document.getElementById('cropper-container')
+            .style.display = 'none';
+
+        document.getElementById('coverImageRaw').click();
+    }
+
+    let progressInterval;
+
+    document.body.addEventListener(
+        'htmx:beforeRequest',
+        function (evt) {
+
+            if (evt.detail.elt.id === 'album-form') {
+
+                const bar =
+                    document.getElementById('progress-bar');
+
+                const wrap =
+                    document.getElementById('progress-wrap');
+
+                wrap.style.display = 'block';
+
+                bar.style.width = '0%';
+
+                let pct = 0;
+
+                progressInterval =
+                    setInterval(() => {
+
+                        pct = Math.min(
+                            pct + Math.random() * 8,
+                            90
+                        );
+
+                        bar.style.width =
+                            pct + '%';
+
+                    }, 500);
+            }
+
+        }
+    );
+
+    document.body.addEventListener(
+        'htmx:afterRequest',
+        function (evt) {
+
+            if (evt.detail.elt.id === 'album-form') {
+
+                clearInterval(progressInterval);
+
+                const bar =
+                    document.getElementById('progress-bar');
+
+                bar.style.width = '100%';
+
+                SoundManager.play('download-complete');
+
+                setTimeout(() => {
+
+                    document.getElementById('progress-wrap')
+                        .style.display = 'none';
+
+                }, 600);
+
+            }
+
+        }
+    );
+
+    document.body.addEventListener('htmx:afterSwap', function (evt) {
+        const target = evt.detail.target;
+        if (!target) return;
+
+        let box = target.classList && target.classList.contains('error-box')
+            ? target
+            : target.querySelector('.error-box');
+
+        if (box) {
+            scheduleDismiss(box);
+        }
+    });
+
+    function scheduleDismiss(box) {
+        setTimeout(() => {
+            box.classList.add('fade-out');
+            setTimeout(() => {
+                if (box && box.parentNode) box.remove();
+            }, 400);
+        }, 4000);
+    }
+
+    // ====== SONIDO AL HACER CLIC EN ENVIAR (DOWNLOAD START) ======
+    document.getElementById('submit-btn')?.addEventListener('click', function() {
+        SoundManager.play('download-start');
+    });
+
+</script>
+
+
+<script th:replace="~{fragments/lowpoly-bg :: script}"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" sizes="64x64" href="/img/icon.png">
+    <title>AwerYes</title>
+
+    <style>
+        @font-face {
+          font-family: 'Crossdresser';
+          src: url('/fonts/CrossdresserFutoPopGothic-q28Gr.ttf') format('truetype');
+          font-weight: normal;
+          font-style: normal;
+          font-display: swap;
+        }
+
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+          margin: 0;
+          padding: 0;
+          height: 100%;
+          font-family: 'Crossdresser', system-ui, -apple-system, "Segoe UI", sans-serif;
+          color: #fff;
+        }
+
+        html,
+        body,
+        * {
+            cursor: url('/img/cursor.png'), auto !important;
+        }
+        
+        main {
+          position: relative;
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          padding: 2rem;
+        }
+
+        main h1 {
+          font-family: 'Crossdresser', system-ui, sans-serif;
+          font-size: clamp(1.8rem, 4vw, 3rem);
+          margin-bottom: 0.5rem;
+          text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+        }
+
+        main p {
+          font-family: 'Crossdresser', system-ui, sans-serif;
+          max-width: 40ch;
+          opacity: 0.85;
+          text-shadow: 0 1px 10px rgba(0,0,0,0.4);
+          margin-bottom: 1rem;
+        }
+
+        .wii-menu {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 2rem;
+          justify-content: center;
+          margin-top: 1.5rem;
+        }
+
+        .wii-channel {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 0.7rem;
+          background: none;
+          border: none;
+          cursor: pointer;
+          color: #fff;
+          font-family: 'Crossdresser', system-ui, sans-serif;
+          text-decoration: none;
+        }
+
+        .wii-channel-box {
+          width: 170px;
+          height: 170px;
+          border-radius: 18px;
+          background: rgba(255, 255, 255, 0.12);
+          border: 2px solid rgba(255, 255, 255, 0.25);
+          backdrop-filter: blur(10px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+          transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+          overflow: hidden;
+        }
+
+        .wii-channel:hover .wii-channel-box,
+        .wii-channel:focus-visible .wii-channel-box {
+          transform: translateY(-6px) scale(1.04);
+          background: rgba(255, 255, 255, 0.2);
+          box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .wii-channel:active .wii-channel-box {
+          transform: translateY(-2px) scale(0.98);
+        }
+
+        .wii-channel-box svg,
+        .wii-channel-box img {
+          width: 55%;
+          height: 55%;
+          pointer-events: none;
+          user-select: none;
+          display: block;
+          object-fit: contain;
+        }
+
+        .wii-channel-label {
+          font-family: 'Crossdresser', system-ui, sans-serif;
+          font-size: 1rem;
+          text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .wii-channel--soon {
+          cursor: default;
+        }
+        .wii-channel--soon .wii-channel-box {
+          opacity: 0.55;
+        }
+        .wii-channel--soon:hover .wii-channel-box,
+        .wii-channel--soon:focus-visible .wii-channel-box {
+          transform: none;
+          background: rgba(255, 255, 255, 0.12);
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+        .wii-channel--soon .wii-channel-label {
+          opacity: 0.6;
+        }
+        .wii-channel--soon .wii-channel-tag {
+          font-family: 'Crossdresser', system-ui, sans-serif;
+          font-size: 0.65rem;
+          font-weight: 700;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          opacity: 0.55;
+        }
+    </style>
+
+    <th:block th:replace="~{fragments/lowpoly-bg :: styles}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{fragments/lowpoly-bg :: bg}"></div>
+
+<main>
+    <h1>Aweryes</h1>
+
+    <nav class="wii-menu">
+        <a class="wii-channel" th:href="@{/proyect}" id="proyectLink">
+        <span class="wii-channel-box">
+          <img src="/img/GAMES.png" alt="Mis Proyectos" width="24" height="24">
+        </span>
+            <span class="wii-channel-label">Mis Proyectos</span>
+        </a>
+
+        <a class="wii-channel" th:href="@{/album}" id="albumLink">
+        <span class="wii-channel-box">
+          <img src="/img/CD.png" alt="Generador de Álbumes" width="24" height="24">
+        </span>
+            <span class="wii-channel-label">Generador de Álbumes</span>
+        </a>
+
+        <a class="wii-channel" th:href="@{/gallery}" id="galleryLink">
+        <span class="wii-channel-box">
+          <img src="/img/GALERIA.png" alt="Galería" width="24" height="24">
+        </span>
+            <span class="wii-channel-label">Galería</span>
+        </a>
+    </nav>
+</main>
+
+<script>
+    const SoundManager = {
+        sounds: {},
+
+        register(name, url) {
+            this.sounds[name] = new Audio(url);
+        },
+
+        play(name) {
+            const audio = this.sounds[name];
+            if (!audio) {
+                console.warn(`Sonido "${name}" no encontrado`);
+                return;
+            }
+            audio.currentTime = 0;
+            audio.play().catch(err => {
+                console.debug(`Error al reproducir sonido "${name}":`, err);
+            });
+        },
+
+        playAndWait(name, callback) {
+            const audio = this.sounds[name];
+            if (!audio) {
+                console.warn(`Sonido "${name}" no encontrado`);
+                if (callback) callback();
+                return;
+            }
+            audio.currentTime = 0;
+            audio.play().catch(err => {
+                console.debug(`Error al reproducir sonido "${name}":`, err);
+                if (callback) callback();
+            });
+            audio.onended = () => {
+                audio.onended = null;
+                if (callback) callback();
+            };
+            setTimeout(() => {
+                if (audio.onended) {
+                    audio.onended = null;
+                    if (callback) callback();
+                }
+            }, 3000);
+        }
+    };
+
+    SoundManager.register('new-page', '/sfx/openmenu.wav');
+
+    function handleNavigationWithSound(event, targetUrl) {
+        event.preventDefault();
+        SoundManager.playAndWait('new-page', () => {
+            window.location.href = targetUrl;
+        });
+    }
+
+    document.querySelectorAll('.wii-channel').forEach(link => {
+        link.addEventListener('click', function(e) {
+            handleNavigationWithSound(e, this.getAttribute('href'));
+        });
+    });
+</script>
+
+<script th:replace="~{fragments/lowpoly-bg :: script}"></script>
+
+</body>
+</html>

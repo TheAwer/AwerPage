@@ -1,0 +1,6 @@
+<div th:fragment="publishResult" class="success-box">
+    <p>Álbum publicado y guardado.</p>
+    <p th:if="${published.creatorName() != null}" style="opacity:.85;">
+        Publicado por: <span th:text="${published.creatorName()}"></span>
+    </p>
+</div>

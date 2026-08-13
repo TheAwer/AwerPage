@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" sizes="64x64" href="/img/icon.png">
+    <title>AwerYes</title>
+
+    <style>
+        html,
+        body,
+        * {
+            cursor: url('/img/cursor.png'), auto !important;
+        }
+
+html {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.65) rgba(255, 255, 255, 0.12);
+}
+
+html::-webkit-scrollbar {
+    width: 10px;
+}
+
+html::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.08);
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.80),
+        rgba(220, 235, 255, 0.55)
+    );
+
+    border-radius: 999px;
+
+    border: 2px solid rgba(255, 255, 255, 0.12);
+
+    box-shadow:
+        0 0 8px rgba(255, 255, 255, 0.25),
+        inset 0 0 4px rgba(255, 255, 255, 0.35);
+
+    transition:
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.95),
+        rgba(225, 240, 255, 0.75)
+    );
+
+    box-shadow:
+        0 0 12px rgba(255, 255, 255, 0.45),
+        inset 0 0 5px rgba(255, 255, 255, 0.5);
+}
+
+html::-webkit-scrollbar-thumb:active {
+    background: rgba(255, 255, 255, 0.95);
+}
+
+        @font-face {
+            font-family: 'Crossdresser';
+            src: url('/fonts/CrossdresserFutoPopGothic-q28Gr.ttf') format('truetype');
+            font-display: swap;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+            font-family: 'Crossdresser', system-ui, sans-serif;
+            color: white;
+        }
+
+        main {
+            min-height: 100vh;
+            padding: 16px 16px;
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+
+        .page-wrap {
+            width: min(1100px, 100%);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .page-header h1 {
+            margin: 0;
+            font-size: 2rem;
+        }
+
+        .btn-new {
+            font-family: inherit;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, .25);
+            border-radius: 14px;
+            padding: 12px 20px;
+            color: white;
+            background: rgba(255, 255, 255, .14);
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .btn-new:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, .22);
+        }
+
+        .album-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .album-card {
+            background: rgba(255, 255, 255, .12);
+            border: 2px solid rgba(255, 255, 255, .25);
+            backdrop-filter: blur(14px);
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, .35);
+            transition: transform 0.3s ease;
+        }
+
+        .album-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .album-cover-3d {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 14px;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, .12), rgba(0, 0, 0, .25));
+            position: relative;
+            margin-bottom: 14px;
+        }
+
+        .album-cover-3d canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .album-card h2 {
+            margin: 0 0 6px 0;
+            font-size: 1.2rem;
+        }
+
+        .album-creator {
+            font-size: .8rem;
+            opacity: .75;
+            margin-bottom: 8px;
+        }
+
+        .album-description {
+            font-size: .85rem;
+            opacity: .85;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .album-tracks {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: .82rem;
+            opacity: .9;
+        }
+
+        .album-tracks li {
+            padding: 4px 0;
+            border-top: 1px solid rgba(255, 255, 255, .12);
+        }
+
+        .album-tracks li:first-child {
+            border-top: none;
+        }
+
+        .track-count-note {
+            font-size: .75rem;
+            opacity: .6;
+            margin-top: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            opacity: .8;
+            padding: 60px 20px;
+        }
+
+        .btn-download {
+            font-family: inherit;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, .2);
+            border-radius: 14px;
+            padding: 12px 18px;
+            color: white;
+            background: rgba(255, 255, 255, .14);
+            transition: .2s;
+            width: 100%;
+            margin-top: 12px;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, .22);
+        }
+
+        .btn-download:active {
+            transform: scale(.98);
+        }
+
+        .download-progress-wrap {
+            display: none;
+            margin-top: 6px;
+        }
+
+        .download-progress-track {
+            width: 100%;
+            background: rgba(255, 255, 255, .15);
+            border-radius: 999px;
+            overflow: hidden;
+            height: 6px;
+        }
+
+        .download-progress-bar {
+            height: 6px;
+            width: 0%;
+            background: white;
+            transition: width .3s;
+        }
+
+        .download-progress-text {
+            margin-top: 4px;
+            text-align: center;
+            opacity: .75;
+            font-size: .7rem;
+        }
+
+        .back-button {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            font-family: inherit;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, .25);
+            border-radius: 14px;
+            padding: 12px 20px;
+            color: white;
+            background: rgba(255, 255, 255, .14);
+            text-decoration: none;
+            transition: .2s;
+            backdrop-filter: blur(8px);
+            z-index: 100;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, .22);
+        }
+    </style>
+    <th:block th:replace="~{fragments/lowpoly-bg :: styles}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{fragments/lowpoly-bg :: bg}"></div>
+
+<main>
+    <a href="/" class="back-button" id="backButton">Regresar</a>
+
+    <div class="page-wrap">
+        <div class="page-header">
+            <h1>Álbumes</h1>
+            <a class="btn-new" href="/album/new" id="newAlbumButton">+ Crear nuevo álbum</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(albums)}" class="empty-state">
+            <p>Todavía no hay álbumes publicados.</p>
+        </div>
+
+        <div class="album-grid" th:unless="${#lists.isEmpty(albums)}">
+            <div class="album-card"
+                 th:each="a : ${albums}"
+                 th:data-album-id="${a.id}"
+                 th:data-album-title="${a.title}"
+                 th:data-album-creator="${a.creatorName}"
+                 th:data-album-cover="@{'/albums/' + ${a.id} + '/cover'}">
+
+                <div class="album-cover-3d" th:id="'cd-' + ${a.id}"></div>
+
+                <h2 th:text="${a.title}"></h2>
+
+                <p class="album-creator" th:if="${a.creatorName != null}">
+                    Por <span th:text="${a.creatorName}"></span>
+                </p>
+
+                <p class="album-description" th:if="${a.description != null and !a.description.isBlank()}"
+                   th:text="${a.description}"></p>
+
+                <ul class="album-tracks">
+                    <li th:each="t : ${a.previewTrackTitles}" th:text="${t}"></li>
+                </ul>
+
+                <p class="track-count-note" th:if="${a.trackCount > 3}"
+                   th:text="'+ ' + (${a.trackCount} - 3) + ' pista(s) más'"></p>
+
+                <a class="btn-download"
+                   th:href="@{'/albums/' + ${a.id} + '/download'}"
+                   onclick="startDownloadProgress(event, this)">
+                    Descargar
+                </a>
+
+                <div class="download-progress-wrap" th:id="'progress-' + ${a.id}">
+                    <div class="download-progress-track">
+                        <div class="download-progress-bar" th:id="'bar-' + ${a.id}"></div>
+                    </div>
+                    <p class="download-progress-text" th:id="'text-' + ${a.id}">Preparando descarga...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    const SoundManager = {
+        sounds: {},
+
+        register(name, url) {
+            this.sounds[name] = new Audio(url);
+        },
+
+        play(name) {
+            const audio = this.sounds[name];
+            if (!audio) {
+                console.warn(`Sonido "${name}" no encontrado`);
+                return;
+            }
+            audio.currentTime = 0;
+            audio.play().catch(err => {
+                console.debug(`Error al reproducir sonido "${name}":`, err);
+            });
+        },
+
+        playAndWait(name, callback) {
+            const audio = this.sounds[name];
+            if (!audio) {
+                console.warn(`Sonido "${name}" no encontrado`);
+                if (callback) callback();
+                return;
+            }
+            audio.currentTime = 0;
+            audio.play().catch(err => {
+                console.debug(`Error al reproducir sonido "${name}":`, err);
+                if (callback) callback();
+            });
+            audio.onended = () => {
+                audio.onended = null;
+                if (callback) callback();
+            };
+            setTimeout(() => {
+                if (audio.onended) {
+                    audio.onended = null;
+                    if (callback) callback();
+                }
+            }, 3000);
+        }
+    };
+
+    SoundManager.register('page-change', '/sfx/closemenu.wav');
+    SoundManager.register('create-album', '/sfx/openmenu.wav');
+    SoundManager.register('download-start', '/sfx/notification.wav');
+    SoundManager.register('download-complete', '/sfx/subtaskcomplete.wav');
+
+    function handleNavigationWithSound(event, targetUrl) {
+        event.preventDefault();
+        SoundManager.playAndWait('page-change', () => {
+            window.location.href = targetUrl;
+        });
+    }
+
+    document.getElementById('backButton')?.addEventListener('click', function(e) {
+        handleNavigationWithSound(e, this.getAttribute('href'));
+    });
+
+    document.getElementById('newAlbumButton')?.addEventListener('click', function(e) {
+        e.preventDefault();
+        SoundManager.playAndWait('create-album', () => {
+            window.location.href = this.getAttribute('href');
+        });
+    });
+
+    async function startDownloadProgress(event, btn) {
+        event.preventDefault();
+
+        if (btn.dataset.downloading === 'true') {
+            return;
+        }
+
+        const href = btn.getAttribute('href');
+        const match = href.match(/\/albums\/([0-9a-fA-F-]+)\/download/);
+        if (!match) return;
+
+        const albumId = match[1];
+        const progressWrap = document.getElementById('progress-' + albumId);
+        const progressBar = document.getElementById('bar-' + albumId);
+        const progressText = document.getElementById('text-' + albumId);
+
+        SoundManager.play('download-start');
+
+        btn.dataset.downloading = 'true';
+        btn.style.pointerEvents = 'none';
+        btn.style.opacity = '0.6';
+
+        progressWrap.style.display = 'block';
+        progressBar.style.width = '0%';
+        progressText.textContent = 'Preparando descarga...';
+
+        let pct = 0;
+        const interval = setInterval(() => {
+            pct = Math.min(pct + Math.random() * 3, 90);
+            progressBar.style.width = pct + '%';
+            if (pct > 40) {
+                progressText.textContent = 'Puede tardar bastante...';
+            }
+        }, 400);
+
+        try {
+            const response = await fetch(href);
+            clearInterval(interval);
+
+            if (!response.ok) {
+                const message = await response.text().catch(() => '');
+                progressBar.style.width = '0%';
+                progressText.textContent = 'No se pudo descargar: ' + (message || ('Error ' + response.status));
+                resetDownloadButton(btn);
+                return;
+            }
+
+            progressBar.style.width = '100%';
+            progressText.textContent = '¡Listo! Iniciando descarga...';
+
+            SoundManager.play('download-complete');
+
+            const blob = await response.blob();
+            const disposition = response.headers.get('Content-Disposition') || '';
+            const filenameMatch = disposition.match(/filename="?([^"]+)"?/);
+            const filename = filenameMatch ? filenameMatch[1] : 'album.zip';
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+
+            setTimeout(() => {
+                progressWrap.style.display = 'none';
+                progressBar.style.width = '0%';
+                progressText.textContent = 'Preparando descarga...';
+                resetDownloadButton(btn);
+            }, 1200);
+
+        } catch (err) {
+            clearInterval(interval);
+            progressBar.style.width = '0%';
+            progressText.textContent = 'Error de red al descargar.';
+            resetDownloadButton(btn);
+        }
+    }
+
+    function resetDownloadButton(btn) {
+        btn.dataset.downloading = 'false';
+        btn.style.pointerEvents = 'auto';
+        btn.style.opacity = '1';
+    }
+</script>
+
+<script th:replace="~{fragments/lowpoly-bg :: script}"></script>
+
+<script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+</script>
+<script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const CD_MODEL_URL = '/models/cd.glb';
+    const cdInstances = new Map();
+
+    document.querySelectorAll('.album-cover-3d').forEach((container) => {
+        const card = container.closest('.album-card');
+        const coverUrl = card.dataset.albumCover;
+        const albumId = card.dataset.albumId;
+
+        initCdScene(container, coverUrl, albumId);
+    });
+
+    function initCdScene(container, coverUrl, albumId) {
+    const width = container.clientWidth || 280;
+    const height = width;
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+    camera.position.set(0, 0, 16);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(width, height, false);
+    container.appendChild(renderer.domElement);
+
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x222233, 0.8);
+    scene.add(hemi);
+    const key = new THREE.DirectionalLight(0xffffff, 1.2);
+    key.position.set(5, 8, 6);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x88aaff, 0.5);
+    rim.position.set(-6, 3, -4);
+    scene.add(rim);
+
+    const front = new THREE.DirectionalLight(0xffffff, 0.5);
+    front.position.set(0, 0, 10);
+    scene.add(front);
+
+    const loader = new GLTFLoader();
+    let labelMesh = null;
+    let cdGroup = null;
+
+    loader.load(
+        CD_MODEL_URL,
+        (gltf) => {
+            cdGroup = new THREE.Group();
+
+            const scale = 0.6;
+            cdGroup.scale.set(scale, scale, scale);
+
+            cdGroup.add(gltf.scene);
+
+            const outerRadius = 5.9;
+            const innerRadius = 0.75;
+            const labelGeo = new THREE.RingGeometry(innerRadius, outerRadius, 64);
+
+            const uvs = labelGeo.attributes.uv;
+            const pos = labelGeo.attributes.position;
+            for (let i = 0; i < pos.count; i++) {
+                const x = pos.getX(i);
+                const y = pos.getY(i);
+                uvs.setXY(i, (x / outerRadius) * 0.5 + 0.5, (y / outerRadius) * 0.5 + 0.5);
+            }
+
+            const labelMat = new THREE.MeshStandardMaterial({
+                transparent: true,
+                side: THREE.DoubleSide,
+                roughness: 0.35,
+                metalness: 0.05,
+            });
+
+            labelMesh = new THREE.Mesh(labelGeo, labelMat);
+            labelMesh.rotation.x = 0;
+            labelMesh.position.set(0, 0, 0.5);
+
+            cdGroup.add(labelMesh);
+            scene.add(cdGroup);
+
+            if (coverUrl) {
+                new THREE.TextureLoader().load(coverUrl, (tex) => {
+                    tex.colorSpace = THREE.SRGBColorSpace;
+                    labelMesh.material.map = tex;
+                    labelMesh.material.needsUpdate = true;
+                });
+            }
+        },
+        undefined,
+        (err) => {
+            console.error('Error cargando modelo CD:', err);
+        }
+    );
+
+    function animate() {
+        requestAnimationFrame(animate);
+
+        if (cdGroup) {
+            cdGroup.rotation.y += 0.01;
+        }
+
+        renderer.render(scene, camera);
+    }
+    animate();
+
+    const resizeObserver = new ResizeObserver(() => {
+        const newWidth = container.clientWidth || 280;
+        const newHeight = newWidth;
+        renderer.setSize(newWidth, newHeight, false);
+        camera.aspect = 1;
+        camera.updateProjectionMatrix();
+    });
+    resizeObserver.observe(container);
+
+    cdInstances.set(albumId, { scene, camera, renderer, controls: null, resizeObserver });
+}
+
+    window.addEventListener('beforeunload', () => {
+        cdInstances.forEach((instance) => {
+            instance.renderer.dispose();
+            instance.resizeObserver.disconnect();
+        });
+    });
+</script>
+
+</body>
+</html>

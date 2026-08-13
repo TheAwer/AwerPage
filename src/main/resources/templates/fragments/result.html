@@ -1,0 +1,19 @@
+<div th:fragment="result" class="result-box">
+    <h3>Álbum generado: <span th:text="${album.title}"></span></h3>
+    <p th:text="${album.trackCount} + ' pista(s) — ' + ${#numbers.formatDecimal(album.sizeBytes / 1024.0 / 1024.0, 1, 'POINT', 2, 'POINT')} + ' MB'"></p>
+
+    <div class="result-actions">
+        <a th:href="@{'/albums/' + ${album.id} + '/download'}" style="text-decoration:none;">
+            <button type="button">Descargar .zip</button>
+        </a>
+
+        <div id="publish-area">
+            <button type="button"
+                    th:attr="hx-post=@{'/albums/' + ${album.id} + '/publish'}"
+                    hx-target="#publish-area"
+                    hx-swap="innerHTML">
+                Publicar
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/img/icon.png" />
+    <title>AwerYes · Galería</title>
+
+    <style>
+        @font-face {
+            font-family: 'Crossdresser';
+            src: url('/fonts/CrossdresserFutoPopGothic-q28Gr.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        html,
+        body,
+        * {
+            cursor: url('/img/cursor.png'), auto !important;
+        }
+
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.65) rgba(255, 255, 255, 0.12);
+        }
+        html::-webkit-scrollbar {
+            width: 10px;
+        }
+        html::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.08);
+            border-left: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        html::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.80), rgba(220, 235, 255, 0.55));
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.25), inset 0 0 4px rgba(255, 255, 255, 0.35);
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+        }
+        html::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(225, 240, 255, 0.75));
+            box-shadow: 0 0 12px rgba(255, 255, 255, 0.45), inset 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+        html::-webkit-scrollbar-thumb:active {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+            font-family: 'Crossdresser', system-ui, -apple-system, "Segoe UI", sans-serif;
+            color: #fff;
+        }
+
+        main {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        main h1 {
+            font-family: 'Crossdresser', system-ui, sans-serif;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            margin-bottom: 0.3rem;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .back-button {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            font-family: 'Crossdresser', system-ui, sans-serif;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, .25);
+            border-radius: 14px;
+            padding: 12px 20px;
+            color: white;
+            background: rgba(255, 255, 255, .14);
+            text-decoration: none;
+            transition: .2s;
+            backdrop-filter: blur(8px);
+            z-index: 100;
+        }
+        .back-button:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, .22);
+        }
+
+        .gallery-grid {
+            --cols-per-row: 4;
+            --card-width: 220px;
+
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: repeat(var(--cols-per-row), var(--card-width));
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .gallery-card {
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+        }
+
+        .gallery-card-media {
+            position: relative;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .gallery-card:hover .gallery-card-media {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .gallery-card-media img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-card--folder .gallery-card-media {
+            box-shadow: 6px 6px 0 0 rgba(255, 255, 255, 0.10),
+                12px 12px 0 0 rgba(255, 255, 255, 0.06),
+                0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .gallery-card-count {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 999px;
+            padding: 0.15rem 0.6rem;
+            font-size: 0.8rem;
+            font-family: 'Crossdresser', system-ui, sans-serif;
+        }
+
+        .gallery-card-author {
+            margin-top: 0.5rem;
+            font-family: 'Crossdresser', system-ui, sans-serif;
+            font-size: 1rem;
+            text-align: center;
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .gallery-card-photos {
+            display: none;
+        }
+
+        .gallery-empty {
+            margin-top: 3rem;
+            opacity: 0.75;
+            font-family: 'Crossdresser', system-ui, sans-serif;
+            text-align: center;
+            max-width: 40ch;
+        }
+
+        .lightbox-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.88);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 2rem;
+            cursor: zoom-out;
+        }
+        .lightbox-overlay.is-open {
+            display: flex;
+        }
+        .lightbox-overlay img {
+            max-width: 100%;
+            max-height: 85vh;
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            cursor: default;
+        }
+        .lightbox-caption {
+            position: absolute;
+            bottom: 2rem;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-family: 'Crossdresser', system-ui, sans-serif;
+            font-size: 1.1rem;
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 1.2rem;
+            right: 1.5rem;
+            font-size: 2rem;
+            color: #fff;
+            background: none;
+            border: none;
+            cursor: pointer;
+            line-height: 1;
+            font-family: system-ui, sans-serif;
+        }
+        .lightbox-nav {
+            display: none;
+        }
+        .lightbox-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2.2rem;
+            color: #fff;
+            background: rgba(0, 0, 0, 0.4);
+            border: none;
+            border-radius: 50%;
+            width: 3rem;
+            height: 3rem;
+            cursor: pointer;
+            line-height: 1;
+            font-family: system-ui, sans-serif;
+        }
+        .lightbox-nav-btn:hover {
+            background: rgba(0, 0, 0, 0.65);
+        }
+        .lightbox-prev {
+            left: 1.5rem;
+        }
+        .lightbox-next {
+            right: 1.5rem;
+        }
+    </style>
+
+    <th:block th:replace="~{fragments/lowpoly-bg :: styles}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{fragments/lowpoly-bg :: bg}"></div>
+
+<main>
+    <h1>Galería</h1>
+
+    <a href="/" class="back-button" id="backButton">Regresar</a>
+
+    <div class="gallery-grid" id="gallery-grid" th:if="${!groups.isEmpty()}">
+        <div class="gallery-card"
+             th:each="group : ${groups}"
+             th:classappend="${group.photos().size() > 1} ? 'gallery-card--folder' : ''"
+             th:attr="data-usuario=${group.usuario()}"
+             onclick="openLightboxFromCard(this)">
+
+            <div class="gallery-card-media">
+                <img th:src="${group.photos()[0].imageUrl()}" th:alt="${group.usuario()}" />
+                <span class="gallery-card-count"
+                      th:if="${group.photos().size() > 1}"
+                      th:text="'×' + ${group.photos().size()}"></span>
+            </div>
+
+            <div class="gallery-card-author" th:text="${group.usuario()}"></div>
+
+            <div class="gallery-card-photos">
+                <img th:each="photo : ${group.photos()}" th:src="${photo.imageUrl()}" />
+            </div>
+        </div>
+    </div>
+
+    <p class="gallery-empty" th:if="${groups.isEmpty()}">
+        Todavía no hay fotos en la galería.
+    </p>
+</main>
+
+<div class="lightbox-overlay" id="lightbox-overlay" onclick="closeLightbox()">
+    <button class="lightbox-close" onclick="closeLightbox(event)">&times;</button>
+    <div class="lightbox-nav" id="lightbox-nav">
+        <button class="lightbox-nav-btn lightbox-prev" onclick="prevPhoto(event)">&#8249;</button>
+        <button class="lightbox-nav-btn lightbox-next" onclick="nextPhoto(event)">&#8250;</button>
+    </div>
+    <img id="lightbox-image" src="" alt="" />
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+</div>
+
+<script>
+    const SoundManager = {
+        sounds: {},
+        register(name, url) {
+            this.sounds[name] = new Audio(url);
+        },
+        play(name) {
+            const audio = this.sounds[name];
+            if (!audio) {
+                console.warn(`Sonido "${name}" no encontrado`);
+                return;
+            }
+            audio.currentTime = 0;
+            audio.play().catch(err => {
+                console.debug(`Error al reproducir sonido "${name}":`, err);
+            });
+        },
+        playAndWait(name, callback) {
+            const audio = this.sounds[name];
+            if (!audio) {
+                console.warn(`Sonido "${name}" no encontrado`);
+                if (callback) callback();
+                return;
+            }
+            audio.currentTime = 0;
+            audio.play().catch(err => {
+                console.debug(`Error al reproducir sonido "${name}":`, err);
+                if (callback) callback();
+            });
+            audio.onended = () => {
+                audio.onended = null;
+                if (callback) callback();
+            };
+            setTimeout(() => {
+                if (audio.onended) {
+                    audio.onended = null;
+                    if (callback) callback();
+                }
+            }, 3000);
+        }
+    };
+
+    SoundManager.register('page-change', '/sfx/closemenu.wav');
+
+    document.getElementById('backButton')?.addEventListener('click', function(e) {
+        e.preventDefault();
+        const href = this.getAttribute('href');
+        SoundManager.playAndWait('page-change', () => {
+            window.location.href = href;
+        });
+    });
+
+    let currentPhotos = [];
+    let currentUsuario = '';
+    let currentPhotoIndex = 0;
+
+    function openLightboxFromCard(cardEl) {
+        SoundManager.play('track-add');
+
+        currentUsuario = cardEl.dataset.usuario || '';
+        currentPhotos = Array.from(
+            cardEl.querySelectorAll('.gallery-card-photos img')
+        ).map(img => img.getAttribute('src'));
+        currentPhotoIndex = 0;
+
+        renderLightbox();
+        document.getElementById('lightbox-overlay').classList.add('is-open');
+    }
+
+    function renderLightbox() {
+        const total = currentPhotos.length;
+        if (total === 0) return;
+
+        document.getElementById('lightbox-image').src = currentPhotos[currentPhotoIndex];
+        document.getElementById('lightbox-caption').textContent =
+            total > 1 ? `${currentUsuario} · ${currentPhotoIndex + 1}/${total}` : currentUsuario;
+        document.getElementById('lightbox-nav').style.display = total > 1 ? 'block' : 'none';
+    }
+
+    function closeLightbox(event) {
+        if (event) event.stopPropagation();
+        document.getElementById('lightbox-overlay').classList.remove('is-open');
+    }
+
+    function nextPhoto(event) {
+        event.stopPropagation();
+        currentPhotoIndex = (currentPhotoIndex + 1) % currentPhotos.length;
+        renderLightbox();
+    }
+
+    function prevPhoto(event) {
+        event.stopPropagation();
+        currentPhotoIndex = (currentPhotoIndex - 1 + currentPhotos.length) % currentPhotos.length;
+        renderLightbox();
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (!document.getElementById('lightbox-overlay').classList.contains('is-open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowRight') nextPhoto(e);
+        if (e.key === 'ArrowLeft') prevPhoto(e);
+    });
+</script>
+
+<script th:replace="~{fragments/lowpoly-bg :: script}"></script>
+
+</body>
+</html>

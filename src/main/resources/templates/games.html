@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" sizes="64x64" href="/img/icon.png">
+    <title>AwerYes</title>
+
+    <style>
+        @font-face {
+            font-family: 'Crossdresser';
+            src: url('/fonts/CrossdresserFutoPopGothic-q28Gr.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        html,
+        body,
+        * {
+            cursor: url('/img/cursor.png'), auto !important;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: 'Crossdresser', system-ui, -apple-system, "Segoe UI", sans-serif;
+            color: #fff;
+        }
+
+        main {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 3rem 1.5rem 4rem;
+        }
+
+        .back-button {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            font-family: 'Crossdresser', system-ui, sans-serif;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, .25);
+            border-radius: 14px;
+            padding: 12px 20px;
+            color: white;
+            background: rgba(255, 255, 255, .14);
+            text-decoration: none;
+            transition: .2s;
+            backdrop-filter: blur(8px);
+            z-index: 100;
+        }
+        .back-button:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, .22);
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .page-header h1 {
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            margin: 0 0 0.4rem;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .page-header p {
+            max-width: 46ch;
+            margin: 0 auto;
+            opacity: 0.85;
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 1.75rem;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .game-card {
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.10);
+            border: 2px solid rgba(255, 255, 255, 0.22);
+            border-radius: 18px;
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            background: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .game-card-cover {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            background: rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .game-card-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .game-card-cover .no-cover {
+            font-size: 2rem;
+            opacity: 0.4;
+        }
+
+        .game-card-body {
+            padding: 1rem 1.1rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .game-card-title {
+            font-size: 1.1rem;
+            margin: 0;
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-card-desc {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin: 0;
+            line-height: 1.45;
+        }
+
+        .empty-state {
+            opacity: 0.7;
+            margin-top: 2rem;
+            text-align: center;
+        }
+    </style>
+
+    <th:block th:replace="~{fragments/lowpoly-bg :: styles}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{fragments/lowpoly-bg :: bg}"></div>
+
+<main>
+    <a href="/" class="back-button" id="backButton">Regresar</a>
+
+    <div class="page-header">
+        <h1>Mis Proyectos</h1>
+    </div>
+
+    <div class="games-grid" th:if="${not #lists.isEmpty(games)}">
+        <a class="game-card game-link"
+           th:each="game : ${games}"
+           th:href="@{'/proyect/' + ${game.slug}}">
+            <div class="game-card-cover">
+                <img th:if="${game.coverUrl}" th:src="${game.coverUrl}" th:alt="${game.title}">
+                <span class="no-cover" th:unless="${game.coverUrl}">🎮</span>
+            </div>
+            <div class="game-card-body">
+                <h2 class="game-card-title" th:text="${game.title}">Título</h2>
+                <p class="game-card-desc" th:if="${game.description}" th:text="${game.description}">Descripción</p>
+            </div>
+        </a>
+    </div>
+
+    <p class="empty-state" th:if="${#lists.isEmpty(games)}">
+        Todavía no subí ningún proyecto por acá. ¡Volvé pronto!
+    </p>
+</main>
+
+<script>
+    const SoundManager = {
+        sounds: {},
+
+        register(name, url) {
+            this.sounds[name] = new Audio(url);
+        },
+
+        play(name) {
+            const audio = this.sounds[name];
+            if (!audio) {
+                console.warn(`Sonido "${name}" no encontrado`);
+                return;
+            }
+            audio.currentTime = 0;
+            audio.play().catch(err => {
+                console.debug(`Error al reproducir sonido "${name}":`, err);
+            });
+        },
+
+        playAndWait(name, callback) {
+            const audio = this.sounds[name];
+            if (!audio) {
+                console.warn(`Sonido "${name}" no encontrado`);
+                if (callback) callback();
+                return;
+            }
+            audio.currentTime = 0;
+            audio.play().catch(err => {
+                console.debug(`Error al reproducir sonido "${name}":`, err);
+                if (callback) callback();
+            });
+            audio.onended = () => {
+                audio.onended = null;
+                if (callback) callback();
+            };
+            setTimeout(() => {
+                if (audio.onended) {
+                    audio.onended = null;
+                    if (callback) callback();
+                }
+            }, 3000);
+        }
+    };
+
+    SoundManager.register('change-page', '/sfx/closemenu.wav');
+    SoundManager.register('new-page', '/sfx/openmenu.wav');
+
+    function handleNavigationWithSound(event, targetUrl, soundName) {
+        event.preventDefault();
+        SoundManager.playAndWait(soundName, () => {
+            window.location.href = targetUrl;
+        });
+    }
+
+    document.getElementById('backButton')?.addEventListener('click', function(e) {
+        handleNavigationWithSound(e, this.getAttribute('href'), 'change-page');
+    });
+
+    document.querySelectorAll('.game-link').forEach(link => {
+        link.addEventListener('click', function(e) {
+            handleNavigationWithSound(e, this.getAttribute('href'), 'new-page');
+        });
+    });
+</script>
+
+<script th:replace="~{fragments/lowpoly-bg :: script}"></script>
+
+</body>
+</html>
